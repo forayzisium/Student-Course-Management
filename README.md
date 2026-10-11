@@ -90,6 +90,8 @@ Never commit real `.env` files. Use the checked-in examples only as templates.
 
 `FRONTEND_URL` must be a single origin such as `https://scm.example.com`, without a path. Localhost origins are allowed automatically only outside production.
 
+Password reset uses the same `RESEND_API_KEY`, verified `ADMIN_INVITE_FROM` sender, and `FRONTEND_URL`; no additional secret is required. Apply the checked-in password-reset migration before enabling the routes.
+
 ### Frontend
 
 | Name | Required | Purpose |

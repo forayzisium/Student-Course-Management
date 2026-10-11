@@ -8,6 +8,7 @@ import {
   updateCurrentUserProfileImage,
   type LoginRole,
 } from "./auth.service";
+import { GENERIC_MESSAGE, requestPasswordReset, resetPassword as completeReset, validEmail, validPassword } from "./password-reset.service";
 import {
   deleteProfileImage,
   profileImagePublicId,
@@ -56,6 +57,29 @@ export async function login(req: Request, res: Response) {
       success: false,
       message,
     });
+  }
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  try {
+    if (!validEmail(req.body?.email)) return res.status(400).json({ success: false, message: "Enter a valid email address." });
+    await requestPasswordReset(req.body.email);
+    return res.json({ success: true, message: GENERIC_MESSAGE });
+  } catch (error) {
+    console.error("Password reset request failed:", error instanceof Error ? error.message : "unknown error");
+    return res.status(503).json({ success: false, message: "Unable to process the request right now. Please try again later." });
+  }
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  const { token, newPassword, confirmPassword } = req.body ?? {};
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token) || !validPassword(newPassword) || newPassword !== confirmPassword)
+    return res.status(400).json({ success: false, message: "Provide a valid token and matching password of 8 to 72 characters." });
+  try {
+    await completeReset(token, newPassword);
+    return res.json({ success: true, message: "Password reset successfully. You can now sign in." });
+  } catch {
+    return res.status(400).json({ success: false, message: "Invalid or expired reset link." });
   }
 }
 export async function getMe(req: Request, res: Response) {

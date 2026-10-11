@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, type UserRole } from "@/lib/auth-context";
 import PasswordVisibilityToggle from "@/components/PasswordVisibilityToggle";
+import { apiFetch } from "@/lib/api";
 
 const roles: UserRole[] = ["STUDENT", "TEACHER", "ADMIN"];
 
@@ -19,6 +20,17 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotMessage, setForgotMessage] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+
+  const handleForgotPassword = async (event: React.FormEvent) => {
+    event.preventDefault(); setForgotLoading(true); setForgotMessage("");
+    try { const result = await apiFetch<{ message: string }>("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: forgotEmail }) }); setForgotMessage(result.message); }
+    catch (error) { setForgotMessage(error instanceof Error ? error.message : "Unable to process the request."); }
+    finally { setForgotLoading(false); }
+  };
 
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -130,6 +142,7 @@ export default function LoginPage() {
 
                 <button
                   type="button"
+                  onClick={() => { setForgotOpen(true); setForgotMessage(""); }}
                   className="text-xs font-medium text-[#B45A2A] hover:underline"
                 >
                   Forgot password?
@@ -168,6 +181,14 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
+
+          {forgotOpen && <form onSubmit={handleForgotPassword} className="mt-6 space-y-3 rounded-xl bg-[#F8F6F1] p-4">
+            <div className="flex items-center justify-between"><h3 className="font-semibold text-[#333333]">Reset your password</h3><button type="button" onClick={() => setForgotOpen(false)} className="text-xs text-gray-500">Close</button></div>
+            <p className="text-xs text-gray-600">Enter your email and we&apos;ll send a reset link if an account matches.</p>
+            <input type="email" required value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="you@example.com" className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+            <button disabled={forgotLoading} className="w-full rounded-lg bg-[#B45A2A] px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">{forgotLoading ? "Sending..." : "Send reset link"}</button>
+            {forgotMessage && <p className="text-xs text-gray-600">{forgotMessage}</p>}
+          </form>}
 
           <div className="mt-6 border-t border-gray-100 pt-6 text-center">
             <p className="text-sm text-gray-500">Don&apos;t have an account?</p>
