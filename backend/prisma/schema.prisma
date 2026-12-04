@@ -4,40 +4,41 @@ generator client {
   moduleFormat = "cjs"
 }
 
+// prisma/schema.prisma
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 model User {
-  id             Int             @id @default(autoincrement())
-  name           String
-  username       String          @unique
-  email          String          @unique
-  password       String
-  role           UserRole        @default(STUDENT)
-  profileImage   String?         @db.VarChar(2048)
-  isSuperAdmin   Boolean         @default(false)
-  sessionVersion Int             @default(0)
-  status         UserStatus      @default(ACTIVE)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  courses        Course[]
-  announcements  CourseAnnouncement[]
-  studentProfile StudentProfile?
-  teacherProfile TeacherProfile?
+  id                  Int                  @id @default(autoincrement())
+  name                String
+  username            String               @unique
+  email               String               @unique
+  password            String
+  role                UserRole             @default(STUDENT)
+  profileImage        String?              @db.VarChar(2048)
+  isSuperAdmin        Boolean              @default(false)
+  sessionVersion      Int                  @default(0)
+  status              UserStatus           @default(ACTIVE)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  courses             Course[]
+  announcements       CourseAnnouncement[]
+  studentProfile      StudentProfile?
+  teacherProfile      TeacherProfile?
   passwordResetTokens PasswordResetToken[]
 
   @@map("users")
 }
 
 model PasswordResetToken {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    Int
-  tokenHash String   @unique @db.Char(64)
+  tokenHash String    @unique @db.Char(64)
   expiresAt DateTime
   usedAt    DateTime?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, expiresAt])
   @@index([expiresAt])
@@ -87,34 +88,34 @@ model TeacherProfile {
 }
 
 model Course {
-  id               Int             @id @default(autoincrement())
-  code             String          @unique
+  id               Int                  @id @default(autoincrement())
+  code             String               @unique
   name             String
-  description      String?         @db.Text
-  credits          Float           @default(3.0)
-  syllabus         String?         @db.Text
+  description      String?              @db.Text
+  credits          Float                @default(3.0)
+  syllabus         String?              @db.Text
   department       String
   /// Deprecated compatibility column. semesterId/semesterRecord are authoritative.
   semester         String
   semesterId       Int
-  status           CourseStatus    @default(ACTIVE)
+  status           CourseStatus         @default(ACTIVE)
   teacherId        Int
   teacherProfileId Int?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
   assignments      Assignment[]
   attendance       Attendance[]
-  teacher          User            @relation(fields: [teacherId], references: [id])
-  teacherProfile   TeacherProfile? @relation("TeacherCourses", fields: [teacherProfileId], references: [id])
+  teacher          User                 @relation(fields: [teacherId], references: [id])
+  teacherProfile   TeacherProfile?      @relation("TeacherCourses", fields: [teacherProfileId], references: [id])
   enrollments      Enrollment[]
   grades           Grade[]
   fees             Fee[]
   announcements    CourseAnnouncement[]
-  semesterRecord   Semester        @relation(fields: [semesterId], references: [id], onDelete: Restrict)
+  semesterRecord   Semester             @relation(fields: [semesterId], references: [id], onDelete: Restrict)
 
-  @@index([teacherId], map: "courses_teacherId_fkey")
-  @@index([teacherProfileId], map: "courses_teacherProfileId_fkey")
-  @@index([semesterId], map: "courses_semesterId_fkey")
+  @@index([teacherId])
+  @@index([teacherProfileId])
+  @@index([semesterId])
   @@map("courses")
 }
 
@@ -145,7 +146,7 @@ model Enrollment {
   fee        Fee?
 
   @@unique([studentId, courseId])
-  @@index([courseId], map: "enrollments_courseId_fkey")
+  @@index([courseId])
   @@map("enrollments")
 }
 
@@ -180,7 +181,7 @@ model Assignment {
   course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   submissions Submission[]
 
-  @@index([courseId], map: "assignments_courseId_fkey")
+  @@index([courseId])
   @@map("assignments")
 }
 
@@ -196,8 +197,8 @@ model Attendance {
   student   StudentProfile   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, courseId, date])
-  @@index([courseId], map: "attendance_courseId_fkey")
-  @@index([studentId], map: "attendance_studentId_fkey")
+  @@index([courseId])
+  @@index([studentId])
   @@map("attendance")
 }
 
@@ -215,8 +216,8 @@ model Grade {
   student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, courseId])
-  @@index([courseId], map: "grades_courseId_fkey")
-  @@index([studentId], map: "grades_studentId_fkey")
+  @@index([courseId])
+  @@index([studentId])
   @@map("grades")
 }
 
@@ -236,7 +237,7 @@ model Payment {
   fee           Fee?           @relation(fields: [feeId], references: [id])
   student       StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
-  @@index([studentId], map: "payments_studentId_fkey")
+  @@index([studentId])
   @@index([feeId])
   @@map("payments")
 }

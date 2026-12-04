@@ -134,7 +134,7 @@ function safeDatabaseError(error: unknown) {
       ? value.message
       : "Database connection failed without error details";
 
-  message = message.replace(/(?:mysql|mariadb):\/\/[^\s"'<>]+/gi, "[REDACTED]");
+  message = message.replace(/(?:mysql|mariadb|postgres(?:ql)?):\/\/[^\s"'<>]+/gi, "[REDACTED]");
 
   for (const key of [
     "DATABASE_URL",

@@ -28,7 +28,7 @@ export async function createStudentPayment(userId: number, data: PaymentInput) {
   if (!student) throw new Error("Student profile not found");
   const payment = await prisma.$transaction(async (tx) => {
     // Serialize claims for a fee, including two different references submitted at once.
-    await tx.$queryRaw`SELECT id FROM fees WHERE id = ${data.feeId} AND studentId = ${student.id} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM fees WHERE id = ${data.feeId} AND "studentId" = ${student.id} FOR UPDATE`;
     const fee = await tx.fee.findFirst({
       where: { id: data.feeId, studentId: student.id },
     });
